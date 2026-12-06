@@ -1,0 +1,619 @@
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a30">
+<title>Konatagram</title>
+<style>
+:root{--bg:#0b1222;--panel:#131f35;--panel2:#192943;--text:#eef4ff;--muted:#9aabc5;--line:#293b59;--accent:#55b9f5;--good:#67d6a2;--wall:rgba(95,174,230,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.65;background-image:radial-gradient(circle at 20px 20px,var(--wall) 1.5px,transparent 2px),radial-gradient(circle at 70px 65px,var(--wall) 1.5px,transparent 2px);background-size:100px 100px}
+button,input{font:inherit}
+button{border:0;cursor:pointer;color:inherit}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.app{max-width:980px;margin:auto;min-height:100vh;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.brand{font-weight:850;font-size:23px}
+.brand span{color:var(--accent)}
+.balance{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-weight:700}
+.panel{background:rgba(19,31,53,.96);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 35px #0002}
+.auth{max-width:440px;margin:8vh auto}
+.field{display:block;width:100%;margin:7px 0 13px;padding:12px 13px;background:#0d1729;color:var(--text);border:1px solid var(--line);border-radius:11px;outline:none}
+.field:focus{border-color:var(--accent)}
+.btn{padding:10px 14px;border-radius:11px;background:var(--accent);color:#071525;font-weight:750}
+.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:#542b3b;color:#ffe8ed}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 13px;margin-bottom:12px}
+.tab{white-space:nowrap;background:var(--panel);border:1px solid var(--line);padding:9px 13px;border-radius:999px;color:var(--muted)}
+.tab.active{background:#23496a;border-color:#397eaa;color:white}
+.view{display:none}
+.view.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.case{background:linear-gradient(145deg,#1b3150,#14223a);border:1px solid #355071;border-radius:16px;padding:15px}
+.case .emoji{font-size:42px}
+.case h3{margin:6px 0}
+.case p{margin:4px 0 12px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;color:#b9e6ff;background:#183c59;border-radius:999px;padding:4px 8px}
+.hero{text-align:center;padding:20px 12px}
+.hero .big{font-size:54px}
+.stat{font-size:30px;font-weight:850}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.list{display:grid;gap:9px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;background:#0e192b;border:1px solid var(--line);border-radius:12px}
+.item .left{display:flex;align-items:center;gap:10px}
+.gifticon{font-size:30px}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+.notice{padding:11px 13px;border-radius:12px;background:#142b42;border:1px solid #294d6a;color:#c9eaff;margin:12px 0}
+.error{color:#ff9baa;margin:8px 0}
+.success{color:var(--good)}
+.case-modal{position:fixed;inset:0;background:#050a14ed;z-index:5;display:grid;place-items:center;padding:14px}
+.modalbox{width:min(720px,100%);background:#101d32;border:1px solid #3a587a;border-radius:20px;padding:20px;overflow:hidden}
+.reelwindow{position:relative;overflow:hidden;border:1px solid #34516e;background:#0b1628;border-radius:14px;padding:13px 0;margin:20px 0}
+.reel{display:flex;gap:9px;transition:transform 4.8s cubic-bezier(.08,.72,.08,1);will-change:transform}
+.reelcard{flex:0 0 112px;height:120px;background:#1a2c46;border:1px solid #344d6c;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7px}
+.reelcard b{font-size:15px}
+.reelcard span{font-size:34px}
+.marker{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#6bd3ff;box-shadow:0 0 13px #55caff;transform:translateX(-50%);z-index:2}
+.marker:before{content:"▼";position:absolute;top:-3px;left:50%;transform:translateX(-50%);color:#6bd3ff}
+.prize{font-size:25px;font-weight:850;margin:10px}
+.modal-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.light{--bg:#edf3fa;--panel:#fff;--panel2:#e1ebf5;--text:#17263a;--muted:#63758d;--line:#cbd8e6;--accent:#64b9eb;--wall:rgba(47,126,180,.14)}
+.light .field{background:#f5f8fc;color:#17263a}
+.light .item,.light .reelwindow{background:#f2f6fb}
+.light .case{background:linear-gradient(145deg,#fff,#e7f1fa);border-color:#c5d8e9}
+.light .reelcard{background:#e8f0f8;color:#17263a}
+@media(max-width:520px){.app{padding:12px}.panel{padding:14px}.brand{font-size:20px}.reelcard{flex-basis:92px;height:108px}}
+</style>
+</head>
+<body>
+
+<div id="auth" class="app">
+<div class="panel auth">
+<div class="brand">Kona<span>tagram</span> 💙</div>
+<h1 id="authTitle">Добро пожаловать!</h1>
+<p class="muted">Создай аккаунт или войди в свой профиль.</p>
+<div id="registerFields">
+<label>Имя</label>
+<input id="regName" class="field" maxlength="30" placeholder="Например, Котёнок 2009">
+<label>Username</label>
+<input id="regUser" class="field" maxlength="20" placeholder="например_kotik">
+<label>Пароль</label>
+<input id="regPass" class="field" type="password" placeholder="Не менее 8 символов">
+<label>Повтори пароль</label>
+<input id="regPass2" class="field" type="password" placeholder="Повтори пароль">
+</div>
+<div id="loginFields" class="hidden">
+<label>Username</label>
+<input id="loginUser" class="field" placeholder="username">
+<label>Пароль</label>
+<input id="loginPass" class="field" type="password" placeholder="Пароль">
+</div>
+<div id="authError" class="error"></div>
+<button id="authAction" class="btn" style="width:100%">Зарегистрироваться</button>
+<p class="muted small" style="text-align:center">
+<span id="switchText">Уже есть аккаунт?</span>
+<a href="#" id="switchAuth" style="color:var(--accent)">Войти</a>
+</p>
+<p class="muted small">Демо-версия: данные хранятся только в этом браузере. Не используй настоящий пароль.</p>
+</div>
+</div>
+
+<div id="app" class="app hidden">
+<header class="top">
+<div>
+<div class="brand">Kona<span>tagram</span> 💙</div>
+<div class="muted small" id="hello"></div>
+</div>
+<div class="balance">⭐ <span id="topBalance">20</span></div>
+</header>
+
+<nav class="tabs">
+<button class="tab active" data-view="chats">💬 Чаты</button>
+<button class="tab" data-view="cases">🎁 Кейсы</button>
+<button class="tab" data-view="collection">🧸 Коллекция</button>
+<button class="tab" data-view="balance">⭐ Баланс</button>
+<button class="tab" data-view="profile">👤 Профиль</button>
+<button class="tab" data-view="settings">⚙️ Настройки</button>
+</nav>
+
+<section id="chats" class="view active">
+<div class="panel">
+<h2>Чаты</h2>
+<div class="empty">
+💬
+<h3>Пока нет переписок</h3>
+Твой список чатов пока пуст. Когда появится серверная версия, здесь можно будет искать пользователей и переписываться с ними.
+</div>
+<div class="notice">Это пока локальный прототип: сообщения между разными телефонами ещё не отправляются.</div>
+</div>
+</section>
+
+<section id="cases" class="view">
+<div class="row">
+<div><h2>Кейсы</h2><p class="muted">Открывай кейсы за Lucky Stars.</p></div>
+<span class="tag">Шансы указаны в таблицах</span>
+</div>
+<div class="panel" style="margin-bottom:13px">
+<div class="row">
+<div><h3>🌟 Ежедневный кейс</h3><div class="muted small">Бесплатно, один раз в 24 часа</div></div>
+<div class="tag" id="dailyStatus">Доступен</div>
+</div>
+<p class="muted small" id="dailyTimer"></p>
+<button class="btn" id="dailyOpen">Открыть бесплатно</button>
+</div>
+<div class="grid" id="caseGrid"></div>
+</section>
+
+<section id="collection" class="view">
+<div class="panel">
+<div class="row"><h2>Моя коллекция</h2><span class="tag" id="giftCount">0 подарков</span></div>
+<div id="giftList" class="list"></div>
+</div>
+</section>
+
+<section id="balance" class="view">
+<div class="panel">
+<h2>Lucky Stars ⭐</h2>
+<div class="stat"><span id="balanceAmount">20</span> ⭐</div>
+<p class="muted">Виртуальная валюта Konatagram</p>
+<h3>История операций</h3>
+<div id="history" class="list"></div>
+</div>
+</section>
+
+<section id="profile" class="view">
+<div class="panel">
+<div class="hero">
+<div class="big">👤</div>
+<h2 id="profileName">Имя</h2>
+<p class="muted" id="profileUsername">@username</p>
+<div class="tag">Участник Konatagram</div>
+</div>
+</div>
+</section>
+
+<section id="settings" class="view">
+<div class="panel">
+<h2>Настройки</h2>
+<div class="row">
+<div><b>Тема оформления</b><div class="muted small">Цвет обоев и интерфейса</div></div>
+<button class="btn secondary" id="themeToggle">Сменить тему</button>
+</div>
+<hr style="border-color:var(--line);margin:18px 0">
+<div class="row">
+<div><b>Аккаунт</b><div class="muted small">Выйти из текущего профиля</div></div>
+<button class="btn danger" id="logout">Выйти</button>
+</div>
+</div>
+</section>
+</div>
+
+<div id="caseModal" class="case-modal hidden">
+<div class="modalbox">
+<div class="row">
+<h2 id="modalTitle">Открытие кейса</h2>
+<button class="btn secondary" id="modalClose" disabled>✕</button>
+</div>
+<p class="muted small" id="modalHint">Смотри, какая награда выпадет!</p>
+<div class="reelwindow">
+<div class="marker"></div>
+<div id="reel" class="reel"></div>
+</div>
+<div id="result" class="hero hidden">
+<div class="big">🎉</div>
+<div class="muted">Тебе выпало:</div>
+<div class="prize" id="prizeText"></div>
+</div>
+<div class="modal-actions">
+<button class="btn hidden" id="claim">Забрать награду</button>
+</div>
+</div>
+</div>
+
+<script>
+(() => {
+const KEY='konatagram_full_v3';
+
+const cases={
+konata:{
+name:'Кейс Конаты',price:20,emoji:'💙',
+pool:[
+['5 ⭐',5,25],['10 ⭐',10,22],['20 ⭐',20,18],
+['30 ⭐',30,15],['50 ⭐',50,10],['100 ⭐',100,5],
+['Коната Мишка','gift:konata',5]
+]},
+kagami:{
+name:'Кейс Кагами',price:50,emoji:'💜',
+pool:[
+['10 ⭐',10,15],['20 ⭐',20,20],['50 ⭐',50,20],
+['100 ⭐',100,15],['150 ⭐',150,10],['200 ⭐',200,10],
+['Кагами Мишка','gift:kagami',10]
+]},
+tsukasa:{
+name:'Кейс Цукасы',price:75,emoji:'🌸',
+pool:[
+['10 ⭐',10,10],['20 ⭐',20,15],['50 ⭐',50,20],
+['75 ⭐',75,15],['100 ⭐',100,12],['150 ⭐',150,8],
+['200 ⭐',200,5],['Цукаса Мишка','gift:tsukasa',15]
+]},
+miyuki:{
+name:'Кейс Миюки',price:100,emoji:'✨',
+pool:[
+['20 ⭐',20,20],['50 ⭐',50,10],['100 ⭐',100,15],
+['150 ⭐',150,10],['200 ⭐',200,10],['300 ⭐',300,5],
+['500 ⭐',500,10],['Миюки Мишка','gift:miyuki',20]
+]}
+};
+
+const dailyPool=[
+['5 ⭐',5,30],['10 ⭐',10,25],['15 ⭐',15,20],
+['20 ⭐',20,12],['50 ⭐',50,7],['100 ⭐',100,3],
+['Коната Мишка','gift:konata',3]
+];
+
+const giftNames={
+konata:'Коната Мишка',
+kagami:'Кагами Мишка',
+tsukasa:'Цукаса Мишка',
+miyuki:'Миюки Мишка'
+};
+
+let db=load();
+let isRegister=true;
+let pendingPrize=null;
+let busy=false;
+
+function load(){
+try{
+return JSON.parse(localStorage.getItem(KEY))||{users:{},session:null};
+}catch(e){
+return{users:{},session:null};
+}
+}
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(db));
+}
+
+function user(){
+return db.users[db.session]||null;
+}
+
+function esc(s){
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+// Это демонстрационное хеширование для локального прототипа,
+// а не защита для настоящего сайта.
+function hash(s){
+let h=2166136261;
+for(let i=0;i<s.length;i++){
+h^=s.charCodeAt(i);
+h=Math.imul(h,16777619);
+}
+return 'demo-'+(h>>>0).toString(16);
+}
+
+function addHistory(text,delta){
+const u=user();
+u.history.unshift({text,delta,at:Date.now()});
+u.history=u.history.slice(0,60);
+}
+
+function update(){
+const u=user();
+if(!u)return;
+document.getElementById('topBalance').textContent=u.stars;
+document.getElementById('balanceAmount').textContent=u.stars;
+document.getElementById('hello').textContent='Привет, '+u.name+'!';
+document.getElementById('profileName').textContent=u.name;
+document.getElementById('profileUsername').textContent='@'+u.username;
+renderGifts();
+renderHistory();
+renderCases();
+updateDaily();
+}
+
+function showApp(){
+document.getElementById('auth').classList.add('hidden');
+document.getElementById('app').classList.remove('hidden');
+if(user()){
+document.body.classList.toggle('light',!!user().light);
+update();
+}else showAuth();
+}
+
+function showAuth(){
+document.getElementById('app').classList.add('hidden');
+document.getElementById('auth').classList.remove('hidden');
+}
+
+function authMode(){
+document.getElementById('registerFields').classList.toggle('hidden',!isRegister);
+document.getElementById('loginFields').classList.toggle('hidden',isRegister);
+document.getElementById('authTitle').textContent=isRegister?'Создать аккаунт':'Войти в Konatagram';
+document.getElementById('authAction').textContent=isRegister?'Зарегистрироваться':'Войти';
+document.getElementById('switchText').textContent=isRegister?'Уже есть аккаунт?':'Нет аккаунта?';
+document.getElementById('switchAuth').textContent=isRegister?'Войти':'Зарегистрироваться';
+document.getElementById('authError').textContent='';
+}
+
+document.getElementById('switchAuth').onclick=e=>{
+e.preventDefault();
+isRegister=!isRegister;
+authMode();
+};
+
+document.getElementById('authAction').onclick=()=>{
+const err=document.getElementById('authError');
+
+if(isRegister){
+const name=document.getElementById('regName').value.trim();
+const username=document.getElementById('regUser').value.trim().toLowerCase();
+const p=document.getElementById('regPass').value;
+const p2=document.getElementById('regPass2').value;
+
+if(name.length<2||name.length>30||
+!/^[a-z0-9_]{3,20}$/.test(username)||
+p.length<8||p!==p2){
+err.textContent='неправильно введены данные';
+return;
+}
+
+if(db.users[username]){
+err.textContent='Этот username уже занят';
+return;
+}
+
+db.users[username]={
+name,username,password:hash(p),stars:20,
+gifts:[],
+history:[{text:'Стартовый бонус',delta:20,at:Date.now()}],
+lastDaily:0,light:false
+};
+
+db.session=username;
+save();
+showApp();
+
+}else{
+const username=document.getElementById('loginUser').value.trim().toLowerCase();
+const p=document.getElementById('loginPass').value;
+const u=db.users[username];
+
+if(!u||u.password!==hash(p)){
+err.textContent='неправильно введены данные';
+return;
+}
+
+db.session=username;
+save();
+showApp();
+}
+};
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view));
+update();
+});
+
+function renderCases(){
+document.getElementById('caseGrid').innerHTML=
+Object.entries(cases).map(([id,c])=>`
+<div class="case">
+<div class="emoji">${c.emoji}</div>
+<h3>${c.name}</h3>
+<p>Стоимость: <b>${c.price} ⭐</b></p>
+<button class="btn" data-open="${id}" ${user().stars<c.price?'disabled':''}>Открыть кейс</button>
+<details style="margin-top:10px">
+<summary class="muted small">Шансы наград</summary>
+<div class="small muted">${c.pool.map(x=>`${esc(x[0])} — ${x[2]}%`).join('<br>')}</div>
+</details>
+</div>`).join('');
+
+document.querySelectorAll('[data-open]').forEach(b=>{
+b.onclick=()=>openCase(b.dataset.open);
+});
+}
+
+function updateDaily(){
+const u=user();
+const left=86400000-(Date.now()-u.lastDaily);
+const ready=left<=0;
+document.getElementById('dailyOpen').disabled=!ready||busy;
+document.getElementById('dailyStatus').textContent=ready?'Доступен':'Ожидание';
+document.getElementById('dailyTimer').textContent=ready?
+'Ежедневный кейс можно открыть!':
+'Следующий кейс через '+formatTime(left);
+}
+
+function formatTime(ms){
+ms=Math.max(0,ms);
+let h=Math.floor(ms/3600000);
+let m=Math.floor(ms%3600000/60000);
+let s=Math.floor(ms%60000/1000);
+return `${h}ч ${m}м ${s}с`;
+}
+
+setInterval(()=>{
+if(user())updateDaily();
+},1000);
+
+function choose(pool){
+let r=Math.random()*100;
+for(const x of pool){
+r-=x[2];
+if(r<0)return x;
+}
+return pool[pool.length-1];
+}
+
+function openCase(id){
+if(busy)return;
+const u=user(),c=cases[id];
+if(u.stars<c.price)return;
+
+u.stars-=c.price;
+addHistory('Открытие: '+c.name,-c.price);
+save();
+startAnimation(c.name,c.pool);
+}
+
+document.getElementById('dailyOpen').onclick=()=>{
+const u=user();
+if(busy||Date.now()-u.lastDaily<86400000)return;
+u.lastDaily=Date.now();
+addHistory('Ежедневный кейс',0);
+save();
+startAnimation('Ежедневный кейс',dailyPool);
+};
+
+function startAnimation(title,pool){
+busy=true;
+pendingPrize=choose(pool);
+
+const modal=document.getElementById('caseModal');
+const reel=document.getElementById('reel');
+
+modal.classList.remove('hidden');
+document.getElementById('modalTitle').textContent=title;
+document.getElementById('modalHint').textContent='Кейс открывается…';
+document.getElementById('result').classList.add('hidden');
+document.getElementById('claim').classList.add('hidden');
+document.getElementById('modalClose').disabled=true;
+
+const items=[];
+for(let i=0;i<27;i++){
+items.push(pool[Math.floor(Math.random()*pool.length)]);
+}
+items[22]=pendingPrize;
+
+reel.style.transition='none';
+reel.style.transform='translateX(0)';
+reel.innerHTML=items.map(x=>`
+<div class="reelcard">
+<span>${String(x[1]).startsWith('gift:')?'🧸':'⭐'}</span>
+<b>${esc(x[0])}</b>
+</div>`).join('');
+
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+const card=reel.children[0].getBoundingClientRect().width;
+const gap=9;
+const windowW=reel.parentElement.clientWidth;
+const target=22*(card+gap)-(windowW/2-card/2);
+reel.style.transition='transform 4.8s cubic-bezier(.08,.72,.08,1)';
+reel.style.transform=`translateX(-${target}px)`;
+}));
+
+setTimeout(()=>{
+document.getElementById('modalHint').textContent='Поздравляем!';
+document.getElementById('result').classList.remove('hidden');
+document.getElementById('prizeText').textContent=pendingPrize[0];
+document.getElementById('claim').classList.remove('hidden');
+document.getElementById('modalClose').disabled=true;
+busy=false;
+update();
+},5100);
+}
+
+document.getElementById('claim').onclick=()=>{
+if(!pendingPrize)return;
+
+const u=user(),pr=pendingPrize;
+
+if(String(pr[1]).startsWith('gift:')){
+const key=String(pr[1]).split(':')[1];
+u.gifts.push({id:key,at:Date.now()});
+addHistory('Получен подарок: '+giftNames[key],0);
+}else{
+u.stars+=pr[1];
+addHistory('Выигрыш в кейсе: '+pr[0],pr[1]);
+}
+
+pendingPrize=null;
+save();
+update();
+document.getElementById('claim').classList.add('hidden');
+document.getElementById('modalHint').textContent='Награда добавлена в аккаунт!';
+document.getElementById('modalClose').disabled=false;
+};
+
+document.getElementById('modalClose').onclick=()=>{
+if(busy)return;
+document.getElementById('caseModal').classList.add('hidden');
+pendingPrize=null;
+update();
+};
+
+function renderGifts(){
+const u=user();
+const el=document.getElementById('giftList');
+document.getElementById('giftCount').textContent=u.gifts.length+' подарков';
+
+if(!u.gifts.length){
+el.innerHTML='<div class="empty">🧸<h3>Коллекция пока пуста</h3>Открывай кейсы, чтобы получить подарки!</div>';
+return;
+}
+
+el.innerHTML=u.gifts.map(g=>`
+<div class="item">
+<div class="left">
+<span class="gifticon">🧸</span>
+<div>
+<b>${giftNames[g.id]}</b>
+<div class="muted small">Получен: ${new Date(g.at).toLocaleDateString('ru-RU')}</div>
+</div>
+</div>
+<span class="tag">Коллекция</span>
+</div>`).join('');
+}
+
+function renderHistory(){
+const el=document.getElementById('history');
+const h=user().history;
+
+if(!h.length){
+el.innerHTML='<div class="empty">История пока пуста</div>';
+return;
+}
+
+el.innerHTML=h.map(x=>`
+<div class="item">
+<div>
+<b>${esc(x.text)}</b>
+<div class="muted small">${new Date(x.at).toLocaleString('ru-RU')}</div>
+</div>
+<b class="${x.delta>0?'success':''}">${x.delta>0?'+':''}${x.delta} ⭐</b>
+</div>`).join('');
+}
+
+document.getElementById('themeToggle').onclick=()=>{
+const u=user();
+u.light=!u.light;
+save();
+document.body.classList.toggle('light',u.light);
+};
+
+document.getElementById('logout').onclick=()=>{
+db.session=null;
+save();
+showAuth();
+};
+
+if(db.session&&db.users[db.session])showApp();
+else showAuth();
+
+authMode();
+})();
+</script>
+</body>
+</html>
